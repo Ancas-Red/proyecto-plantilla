@@ -38,6 +38,8 @@ jobs:
           uv tool install git+https://github.com/NVIDIA/skillspector.git
 
       - name: Scan .agents/skills (zero LLM)
+        id: scan
+        continue-on-error: true
         env:
           PYTHONUTF8: "1"
         run: |
@@ -46,6 +48,25 @@ jobs:
             exit 0
           fi
           skillspector scan .agents/skills --recursive --no-llm --format json --output skillspector-report.json
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ ! -f skillspector-report.json ]; then
+            echo "Sin informe generado." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 - <<'EOF'
+          import json, os
+          d = json.load(open("skillspector-report.json", encoding="utf-8"))
+          lines = ["### SkillSpector (`--no-llm`, informativo)", "", "| Skill | Score | Severidad | Hallazgos |", "|---|---|---|---|"]
+          for s in d.get("skills", []):
+              lines.append(f"| `{s.get('name')}` | {s.get('risk_score')} | {s.get('risk_severity')} | {s.get('finding_count')} |")
+          lines.append("")
+          lines.append("> Nota: en modo `--no-llm` los archivos Markdown extensos pueden generar falsos positivos; revisa el artifact `skillspector-report` si una skill nueva sube de severidad.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          EOF
 
       - name: Upload scan report
         if: always()

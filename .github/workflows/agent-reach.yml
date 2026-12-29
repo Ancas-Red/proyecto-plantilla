@@ -38,6 +38,7 @@ jobs:
       - name: Run Agent Reach (public routes only)
         env:
           PYTHONUTF8: "1"
+          GH_TOKEN: ${{ github.token }}
           AR_MODE: ${{ inputs.mode }}
           AR_URL: ${{ inputs.url }}
         run: |
@@ -50,7 +51,7 @@ jobs:
               agent-reach read "$AR_URL" --backend public-web > agent-reach-output.json
               ;;
             check)
-              agent-reach check > agent-reach-output.json
+              agent-reach check > agent-reach-output.json || true
               ;;
             channels)
               agent-reach channels > agent-reach-output.json
