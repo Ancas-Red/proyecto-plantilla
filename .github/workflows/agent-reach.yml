@@ -1,0 +1,73 @@
+name: Agent Reach (Public Web)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Acción: read (leer URL), check (probar canales públicos) o channels (listar canales)"
+        required: true
+        type: choice
+        default: read
+        options:
+          - read
+          - check
+          - channels
+      url:
+        description: "URL pública a leer (solo cuando mode = read)"
+        required: false
+        type: string
+        default: "https://github.com/Ancas-Red/proyecto-plantilla"
+
+permissions:
+  contents: read
+
+jobs:
+  agent-reach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv and Agent Reach (official GitHub Release, not PyPI)
+        run: |
+          pip install --quiet uv
+          uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+
+      - name: Run Agent Reach (public routes only)
+        env:
+          PYTHONUTF8: "1"
+          AR_MODE: ${{ inputs.mode }}
+          AR_URL: ${{ inputs.url }}
+        run: |
+          case "$AR_MODE" in
+            read)
+              if [ -z "$AR_URL" ]; then
+                echo "ERROR: Falta indicar una URL para mode=read."
+                exit 1
+              fi
+              agent-reach read "$AR_URL" --backend public-web > agent-reach-output.json
+              ;;
+            check)
+              agent-reach check > agent-reach-output.json
+              ;;
+            channels)
+              agent-reach channels > agent-reach-output.json
+              ;;
+            *)
+              echo "ERROR: Modo no válido: $AR_MODE"
+              exit 1
+              ;;
+          esac
+          head -c 4000 agent-reach-output.json
+          echo ""
+
+      - name: Upload Agent Reach JSON output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-reach-output
+          path: agent-reach-output.json
+          if-no-files-found: ignore
+          retention-days: 7

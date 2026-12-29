@@ -1,0 +1,57 @@
+name: SkillSpector Security Scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".agents/skills/**"
+      - ".github/workflows/skillspector.yml"
+  pull_request:
+    paths:
+      - ".agents/skills/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skillspector-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv and SkillSpector
+        run: |
+          pip install --quiet uv
+          uv tool install git+https://github.com/NVIDIA/skillspector.git
+
+      - name: Scan .agents/skills (zero LLM)
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          if [ ! -d .agents/skills ]; then
+            echo "No .agents/skills directory found — skipping scan."
+            exit 0
+          fi
+          skillspector scan .agents/skills --recursive --no-llm --format json --output skillspector-report.json
+
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillspector-report
+          path: skillspector-report.json
+          if-no-files-found: ignore
+          retention-days: 14
