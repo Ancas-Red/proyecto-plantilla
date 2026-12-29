@@ -48,7 +48,7 @@ jobs:
                 echo "ERROR: Falta indicar una URL para mode=read."
                 exit 1
               fi
-              agent-reach read "$AR_URL" --backend public-web > agent-reach-output.json
+              agent-reach read "$AR_URL" > agent-reach-output.json
               ;;
             check)
               agent-reach check > agent-reach-output.json || true

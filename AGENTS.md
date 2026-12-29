@@ -25,5 +25,5 @@ Este repositorio nace de `Ancas-Red/proyecto-plantilla` e incluye dos flujos aut
 
 ## 4. Seguridad de *skills* (`skillspector`) y lectura web pública (`agent-reach`) en la nube
 - **SkillSpector (`.github/workflows/skillspector.yml`)**: se ejecuta automáticamente al añadir o modificar archivos en `.agents/skills/**` usando `--no-llm` (gratis) y sube `skillspector-report.json` como *artifact*. En local: `skillspector scan .agents/skills --recursive --no-llm`.
-- **Agent Reach (`.github/workflows/agent-reach.yml`)**: workflow manual (`workflow_dispatch`) que permite leer URLs públicas (`mode=read`, `--backend public-web`), comprobar canales (`mode=check`) o listarlos (`mode=channels`) desde PC o móvil con el PC apagado. Ejemplo por CLI: `gh workflow run agent-reach.yml -f mode=read -f url="https://..."`.
+- **Agent Reach (`.github/workflows/agent-reach.yml`)**: workflow manual (`workflow_dispatch`) que permite leer URLs públicas (`mode=read`), comprobar canales (`mode=check`) o listarlos (`mode=channels`) desde PC o móvil con el PC apagado. Ejemplo por CLI: `gh workflow run agent-reach.yml -f mode=read -f url="https://..."`.
 - **`figma-use`**: herramienta **solo local** (requiere token personal y archivo/puente de Figma); no está incluida como workflow automático en esta plantilla.
